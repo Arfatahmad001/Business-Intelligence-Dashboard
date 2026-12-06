@@ -1,0 +1,453 @@
+<?xml version='1.0' encoding='utf-8'?>
+<workbook original-version="18.1" source-build="2026.1.0 (20261.26.0410.0924)" source-platform="win" version="18.1" xmlns:user="http://www.tableausoftware.com/xml/user">
+  <preferences />
+  <datasources>
+    <datasource caption="Business Sales Sample" inline="true" name="federated.business_sales" version="18.1">
+      <connection class="federated">
+        <named-connections>
+          <named-connection caption="business_sales_sample" name="textscan.business_sales">
+            <connection class="textscan" directory="Data" filename="business_sales_sample.csv" workgroup-auth-mode="as-is" />
+          </named-connection>
+        </named-connections>
+        <relation connection="textscan.business_sales" name="business_sales_sample.csv" table="[business_sales_sample#csv]" type="table">
+          <columns character-set="UTF-8" header="yes" locale="en_US" separator=",">
+            <column datatype="string" name="Order_ID" ordinal="0" />
+            <column datatype="date" name="Order_Date" ordinal="1" />
+            <column datatype="string" name="Customer_ID" ordinal="2" />
+            <column datatype="string" name="Product_ID" ordinal="3" />
+            <column datatype="string" name="Product_Name" ordinal="4" />
+            <column datatype="string" name="Category" ordinal="5" />
+            <column datatype="string" name="Region" ordinal="6" />
+            <column datatype="string" name="City" ordinal="7" />
+            <column datatype="string" name="Country" ordinal="8" />
+            <column datatype="integer" name="Quantity" ordinal="9" />
+            <column datatype="real" name="Unit_Price_INR" ordinal="10" />
+            <column datatype="real" name="Discount_Pct" ordinal="11" />
+            <column datatype="real" name="Revenue_INR" ordinal="12" />
+            <column datatype="string" name="Payment_Method" ordinal="13" />
+            <column datatype="string" name="Order_Status" ordinal="14" />
+          </columns>
+        </relation>
+      </connection>
+      <aliases enabled="yes" />
+      <column datatype="string" name="[Order_ID]" role="dimension" type="nominal" />
+      <column datatype="date" name="[Order_Date]" role="dimension" type="ordinal" />
+      <column datatype="string" name="[Customer_ID]" role="dimension" type="nominal" />
+      <column datatype="string" name="[Product_ID]" role="dimension" type="nominal" />
+      <column datatype="string" name="[Product_Name]" role="dimension" type="nominal" />
+      <column datatype="string" name="[Category]" role="dimension" type="nominal" />
+      <column datatype="string" name="[Region]" role="dimension" type="nominal" />
+      <column datatype="string" name="[City]" role="dimension" type="nominal" />
+      <column datatype="string" name="[Country]" role="dimension" type="nominal" />
+      <column datatype="integer" name="[Quantity]" role="measure" type="quantitative" />
+      <column datatype="real" name="[Unit_Price_INR]" role="measure" type="quantitative" />
+      <column datatype="real" name="[Discount_Pct]" role="measure" type="quantitative" />
+      <column datatype="real" name="[Revenue_INR]" role="measure" type="quantitative" />
+      <column datatype="string" name="[Payment_Method]" role="dimension" type="nominal" />
+      <column datatype="string" name="[Order_Status]" role="dimension" type="nominal" />
+      <column caption="Completed Revenue" datatype="real" name="[Calculation_Completed_Revenue]" role="measure" type="quantitative">
+        <calculation class="tableau" formula="IF [Order_Status] = &quot;Completed&quot; THEN [Revenue_INR] ELSE 0 END" />
+      </column>
+    </datasource>
+  </datasources>
+  <worksheets>
+    <worksheet name="Monthly Revenue Trend">
+      <layout-options>
+        <title>
+          <formatted-text>
+            <run bold="true" fontcolor="#333333" fontname="Tableau Medium" fontsize="13">Monthly Revenue Trend</run>
+          </formatted-text>
+        </title>
+      </layout-options>
+      <table>
+        <view>
+          <datasources>
+            <datasource caption="Business Sales Sample" name="federated.business_sales" />
+          </datasources>
+          <datasource-dependencies datasource="federated.business_sales">
+            <column datatype="real" name="[Calculation_Completed_Revenue]" role="measure" type="quantitative" />
+            <column datatype="date" name="[Order_Date]" role="dimension" type="ordinal" />
+            <column-instance column="[Order_Date]" derivation="Month-Trunc" name="[tmn:Order_Date:qk]" pivot="key" type="ordinal" />
+            <column-instance column="[Calculation_Completed_Revenue]" derivation="Sum" name="[sum:Calculation_Completed_Revenue:qk]" pivot="key" type="quantitative" />
+          </datasource-dependencies>
+          <aggregation value="true" />
+        </view>
+        <style>
+          <style-rule element="gridline">
+            <format attr="stroke-color" value="none" scope="rows" />
+            <format attr="stroke-color" value="none" scope="cols" />
+          </style-rule>
+          <style-rule element="worksheet">
+            <format attr="font-family" value="Tableau Book" />
+            <format attr="color" value="#333333" />
+          </style-rule>
+        </style>
+        <panes>
+          <pane selection-relaxation-option="selection-relaxation-allow">
+            <view>
+              <breakdown value="auto" />
+            </view>
+            <mark class="Line" />
+            <encodings />
+          </pane>
+        </panes>
+        <rows>[federated.business_sales].[tmn:Order_Date:qk]</rows>
+        <cols>[federated.business_sales].[sum:Calculation_Completed_Revenue:qk]</cols>
+      </table>
+    </worksheet>
+    <worksheet name="Revenue by Category">
+      <layout-options>
+        <title>
+          <formatted-text>
+            <run bold="true" fontcolor="#333333" fontname="Tableau Medium" fontsize="13">Revenue by Category</run>
+          </formatted-text>
+        </title>
+      </layout-options>
+      <table>
+        <view>
+          <datasources>
+            <datasource caption="Business Sales Sample" name="federated.business_sales" />
+          </datasources>
+          <datasource-dependencies datasource="federated.business_sales">
+            <column datatype="real" name="[Calculation_Completed_Revenue]" role="measure" type="quantitative" />
+            <column datatype="string" name="[Category]" role="dimension" type="nominal" />
+            <column-instance column="[Category]" derivation="None" name="[none:Category:nk]" pivot="key" type="nominal" />
+            <column-instance column="[Calculation_Completed_Revenue]" derivation="Sum" name="[sum:Calculation_Completed_Revenue:qk]" pivot="key" type="quantitative" />
+          </datasource-dependencies>
+          <aggregation value="true" />
+        </view>
+        <style>
+          <style-rule element="gridline">
+            <format attr="stroke-color" value="none" scope="rows" />
+            <format attr="stroke-color" value="none" scope="cols" />
+          </style-rule>
+          <style-rule element="worksheet">
+            <format attr="font-family" value="Tableau Book" />
+            <format attr="color" value="#333333" />
+          </style-rule>
+        </style>
+        <panes>
+          <pane selection-relaxation-option="selection-relaxation-allow">
+            <view>
+              <breakdown value="auto" />
+            </view>
+            <mark class="Bar" />
+            <encodings />
+          </pane>
+        </panes>
+        <rows>[federated.business_sales].[none:Category:nk]</rows>
+        <cols>[federated.business_sales].[sum:Calculation_Completed_Revenue:qk]</cols>
+      </table>
+    </worksheet>
+    <worksheet name="Regional Performance">
+      <layout-options>
+        <title>
+          <formatted-text>
+            <run bold="true" fontcolor="#333333" fontname="Tableau Medium" fontsize="13">Regional Performance</run>
+          </formatted-text>
+        </title>
+      </layout-options>
+      <table>
+        <view>
+          <datasources>
+            <datasource caption="Business Sales Sample" name="federated.business_sales" />
+          </datasources>
+          <datasource-dependencies datasource="federated.business_sales">
+            <column datatype="real" name="[Calculation_Completed_Revenue]" role="measure" type="quantitative" />
+            <column datatype="string" name="[Region]" role="dimension" type="nominal" />
+            <column-instance column="[Region]" derivation="None" name="[none:Region:nk]" pivot="key" type="nominal" />
+            <column-instance column="[Calculation_Completed_Revenue]" derivation="Sum" name="[sum:Calculation_Completed_Revenue:qk]" pivot="key" type="quantitative" />
+          </datasource-dependencies>
+          <aggregation value="true" />
+        </view>
+        <style>
+          <style-rule element="gridline">
+            <format attr="stroke-color" value="none" scope="rows" />
+            <format attr="stroke-color" value="none" scope="cols" />
+          </style-rule>
+          <style-rule element="worksheet">
+            <format attr="font-family" value="Tableau Book" />
+            <format attr="color" value="#333333" />
+          </style-rule>
+        </style>
+        <panes>
+          <pane selection-relaxation-option="selection-relaxation-allow">
+            <view>
+              <breakdown value="auto" />
+            </view>
+            <mark class="Bar" />
+            <encodings />
+          </pane>
+        </panes>
+        <rows>[federated.business_sales].[none:Region:nk]</rows>
+        <cols>[federated.business_sales].[sum:Calculation_Completed_Revenue:qk]</cols>
+      </table>
+    </worksheet>
+    <worksheet name="Top Products">
+      <layout-options>
+        <title>
+          <formatted-text>
+            <run bold="true" fontcolor="#333333" fontname="Tableau Medium" fontsize="13">Top Products by Revenue</run>
+          </formatted-text>
+        </title>
+      </layout-options>
+      <table>
+        <view>
+          <datasources>
+            <datasource caption="Business Sales Sample" name="federated.business_sales" />
+          </datasources>
+          <datasource-dependencies datasource="federated.business_sales">
+            <column datatype="real" name="[Calculation_Completed_Revenue]" role="measure" type="quantitative" />
+            <column datatype="string" name="[Product_Name]" role="dimension" type="nominal" />
+            <column-instance column="[Product_Name]" derivation="None" name="[none:Product_Name:nk]" pivot="key" type="nominal" />
+            <column-instance column="[Calculation_Completed_Revenue]" derivation="Sum" name="[sum:Calculation_Completed_Revenue:qk]" pivot="key" type="quantitative" />
+          </datasource-dependencies>
+          <aggregation value="true" />
+        </view>
+        <style>
+          <style-rule element="gridline">
+            <format attr="stroke-color" value="none" scope="rows" />
+            <format attr="stroke-color" value="none" scope="cols" />
+          </style-rule>
+          <style-rule element="worksheet">
+            <format attr="font-family" value="Tableau Book" />
+            <format attr="color" value="#333333" />
+          </style-rule>
+        </style>
+        <panes>
+          <pane selection-relaxation-option="selection-relaxation-allow">
+            <view>
+              <breakdown value="auto" />
+            </view>
+            <mark class="Bar" />
+            <encodings />
+          </pane>
+        </panes>
+        <rows>[federated.business_sales].[none:Product_Name:nk]</rows>
+        <cols>[federated.business_sales].[sum:Calculation_Completed_Revenue:qk]</cols>
+      </table>
+    </worksheet>
+    <worksheet name="Order Status">
+      <layout-options>
+        <title>
+          <formatted-text>
+            <run bold="true" fontcolor="#333333" fontname="Tableau Medium" fontsize="13">Order Status</run>
+          </formatted-text>
+        </title>
+      </layout-options>
+      <table>
+        <view>
+          <datasources>
+            <datasource caption="Business Sales Sample" name="federated.business_sales" />
+          </datasources>
+          <datasource-dependencies datasource="federated.business_sales">
+            <column datatype="string" name="[Order_ID]" role="dimension" type="nominal" />
+            <column datatype="string" name="[Order_Status]" role="dimension" type="nominal" />
+            <column-instance column="[Order_Status]" derivation="None" name="[none:Order_Status:nk]" pivot="key" type="nominal" />
+            <column-instance column="[Order_ID]" derivation="CntD" name="[ctd:Order_ID:qk]" pivot="key" type="quantitative" />
+          </datasource-dependencies>
+          <aggregation value="true" />
+        </view>
+        <style>
+          <style-rule element="gridline">
+            <format attr="stroke-color" value="none" scope="rows" />
+            <format attr="stroke-color" value="none" scope="cols" />
+          </style-rule>
+          <style-rule element="worksheet">
+            <format attr="font-family" value="Tableau Book" />
+            <format attr="color" value="#333333" />
+          </style-rule>
+        </style>
+        <panes>
+          <pane selection-relaxation-option="selection-relaxation-allow">
+            <view>
+              <breakdown value="auto" />
+            </view>
+            <mark class="Pie" />
+            <encodings />
+          </pane>
+        </panes>
+        <rows>[federated.business_sales].[none:Order_Status:nk]</rows>
+        <cols>[federated.business_sales].[ctd:Order_ID:qk]</cols>
+      </table>
+    </worksheet>
+    <worksheet name="Payment Method">
+      <layout-options>
+        <title>
+          <formatted-text>
+            <run bold="true" fontcolor="#333333" fontname="Tableau Medium" fontsize="13">Revenue by Payment Method</run>
+          </formatted-text>
+        </title>
+      </layout-options>
+      <table>
+        <view>
+          <datasources>
+            <datasource caption="Business Sales Sample" name="federated.business_sales" />
+          </datasources>
+          <datasource-dependencies datasource="federated.business_sales">
+            <column datatype="real" name="[Calculation_Completed_Revenue]" role="measure" type="quantitative" />
+            <column datatype="string" name="[Payment_Method]" role="dimension" type="nominal" />
+            <column-instance column="[Payment_Method]" derivation="None" name="[none:Payment_Method:nk]" pivot="key" type="nominal" />
+            <column-instance column="[Calculation_Completed_Revenue]" derivation="Sum" name="[sum:Calculation_Completed_Revenue:qk]" pivot="key" type="quantitative" />
+          </datasource-dependencies>
+          <aggregation value="true" />
+        </view>
+        <style>
+          <style-rule element="gridline">
+            <format attr="stroke-color" value="none" scope="rows" />
+            <format attr="stroke-color" value="none" scope="cols" />
+          </style-rule>
+          <style-rule element="worksheet">
+            <format attr="font-family" value="Tableau Book" />
+            <format attr="color" value="#333333" />
+          </style-rule>
+        </style>
+        <panes>
+          <pane selection-relaxation-option="selection-relaxation-allow">
+            <view>
+              <breakdown value="auto" />
+            </view>
+            <mark class="Bar" />
+            <encodings />
+          </pane>
+        </panes>
+        <rows>[federated.business_sales].[none:Payment_Method:nk]</rows>
+        <cols>[federated.business_sales].[sum:Calculation_Completed_Revenue:qk]</cols>
+      </table>
+    </worksheet>
+  </worksheets>
+  <dashboards>
+    <dashboard name="Business Intelligence Dashboard">
+      <style />
+      <size maxheight="1100" maxwidth="1500" minheight="900" minwidth="1200" sizing-mode="automatic" />
+      <zones>
+        <zone h="100000" w="100000" x="0" y="0" id="1" param="vert" type-v2="layout-flow">
+          <zone h="8000" w="98000" x="1000" y="500" id="2" type-v2="text" forceUpdate="true">
+            <formatted-text>
+              <run bold="true" fontcolor="#222222" fontname="Tableau Bold" fontsize="24">📊  Business Intelligence Dashboard</run>
+            </formatted-text>
+          </zone>
+          <zone h="4500" w="98000" x="1000" y="8500" id="3" type-v2="text" forceUpdate="true">
+            <formatted-text>
+              <run bold="true" fontcolor="#222222" fontname="Tableau Bold" fontsize="12">E-Commerce Sales Analysis  |  Module 04 – Week 4</run>
+            </formatted-text>
+          </zone>
+          <zone h="24000" w="43000" x="500" y="47000" id="4" name="Monthly Revenue Trend" show-title="true">
+            <zone-style>
+              <format attr="border-style" value="none" />
+              <format attr="margin" value="8" />
+            </zone-style>
+          </zone>
+          <zone h="24000" w="43000" x="49000" y="47000" id="5" name="Revenue by Category" show-title="true">
+            <zone-style>
+              <format attr="border-style" value="none" />
+              <format attr="margin" value="8" />
+            </zone-style>
+          </zone>
+          <zone h="24000" w="69000" x="500" y="47000" id="6" name="Regional Performance" show-title="true">
+            <zone-style>
+              <format attr="border-style" value="none" />
+              <format attr="margin" value="8" />
+            </zone-style>
+          </zone>
+          <zone h="24000" w="69000" x="49000" y="47000" id="7" name="Top Products" show-title="true">
+            <zone-style>
+              <format attr="border-style" value="none" />
+              <format attr="margin" value="8" />
+            </zone-style>
+          </zone>
+          <zone h="25000" w="47000" x="500" y="74000" id="8" name="Order Status" show-title="true">
+            <zone-style>
+              <format attr="border-style" value="none" />
+              <format attr="margin" value="8" />
+            </zone-style>
+          </zone>
+          <zone h="25000" w="47000" x="49000" y="74000" id="9" name="Payment Method" show-title="true">
+            <zone-style>
+              <format attr="border-style" value="none" />
+              <format attr="margin" value="8" />
+            </zone-style>
+          </zone>
+          <zone-style>
+            <format attr="border-style" value="none" />
+            <format attr="padding" value="12" />
+            <format attr="background-color" value="#ffffff" />
+          </zone-style>
+        </zone>
+      </zones>
+    </dashboard>
+  </dashboards>
+  <windows>
+    <window class="worksheet" name="Monthly Revenue Trend">
+      <cards>
+        <edge name="left" />
+        <edge name="top" />
+        <edge name="right" />
+        <edge name="bottom" />
+      </cards>
+    </window>
+    <window class="worksheet" name="Revenue by Category">
+      <cards>
+        <edge name="left" />
+        <edge name="top" />
+        <edge name="right" />
+        <edge name="bottom" />
+      </cards>
+    </window>
+    <window class="worksheet" name="Regional Performance">
+      <cards>
+        <edge name="left" />
+        <edge name="top" />
+        <edge name="right" />
+        <edge name="bottom" />
+      </cards>
+    </window>
+    <window class="worksheet" name="Top Products">
+      <cards>
+        <edge name="left" />
+        <edge name="top" />
+        <edge name="right" />
+        <edge name="bottom" />
+      </cards>
+    </window>
+    <window class="worksheet" name="Order Status">
+      <cards>
+        <edge name="left" />
+        <edge name="top" />
+        <edge name="right" />
+        <edge name="bottom" />
+      </cards>
+    </window>
+    <window class="worksheet" name="Payment Method">
+      <cards>
+        <edge name="left" />
+        <edge name="top" />
+        <edge name="right" />
+        <edge name="bottom" />
+      </cards>
+    </window>
+    <window class="dashboard" name="Business Intelligence Dashboard">
+      <viewpoints>
+        <viewpoint name="Monthly Revenue Trend">
+          <zoom type="entire-view" />
+        </viewpoint>
+        <viewpoint name="Revenue by Category">
+          <zoom type="entire-view" />
+        </viewpoint>
+        <viewpoint name="Regional Performance">
+          <zoom type="entire-view" />
+        </viewpoint>
+        <viewpoint name="Top Products">
+          <zoom type="entire-view" />
+        </viewpoint>
+        <viewpoint name="Order Status">
+          <zoom type="entire-view" />
+        </viewpoint>
+        <viewpoint name="Payment Method">
+          <zoom type="entire-view" />
+        </viewpoint>
+      </viewpoints>
+      <active id="-1" />
+    </window>
+  </windows>
+</workbook>
